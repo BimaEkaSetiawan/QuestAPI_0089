@@ -11,7 +11,6 @@ import com.example.pertemuan12.uicontroller.route.DestinasiDetail
 import kotlinx.coroutines.launch
 import retrofit2.Response
 
-
 class EditViewModel(
     savedStateHandle: SavedStateHandle,
     private val repositoryDataSiswa: RepositoryDataSiswa
@@ -29,17 +28,18 @@ class EditViewModel(
         }
     }
 
+    private fun validasiInput(uiState: DetailSiswa = uiStateSiswa.detailSiswa): Boolean {
+        return with(uiState) {
+            nama.isNotBlank() && alamat.isNotBlank() && telpon.isNotBlank()
+        }
+    }
+
     fun updateUiState(detailSiswa: DetailSiswa) {
         uiStateSiswa =
             UIStateSiswa(
                 detailSiswa = detailSiswa,
                 isEntryValid = validasiInput(uiState = detailSiswa)
             )
-    }
-    private fun validasiInput(uiState: DetailSiswa = uiStateSiswa.detailSiswa): Boolean {
-        return with(uiState) {
-            nama.isNotBlank() && alamat.isNotBlank() && telpon.isNotBlank()
-        }
     }
 
     suspend fun editSatuSiswa() {
@@ -50,10 +50,9 @@ class EditViewModel(
             )
             if (call.isSuccessful) {
                 println("Update Sukses : ${call.message()}")
-                } else {
+            } else {
                 println("Update Error : ${call.errorBody()}")
             }
         }
-
     }
 }

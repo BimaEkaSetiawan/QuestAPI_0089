@@ -9,7 +9,7 @@ interface RepositoryDataSiswa {
     suspend fun postDataSiswa(dataSiswa: DataSiswa): Response<Void>
     suspend fun getSatuDataSiswa(id: Int): DataSiswa
     suspend fun editDataSiswa(id: Int, dataSiswa: DataSiswa): Response<Void>
-    suspend fun deleteDataSiswa(id: Int): Response<Void>
+    suspend fun hapusSatuSiswa(id: Int): Response<Void>
 }
 
 class JaringanRepositoryDataSiswa(
@@ -27,6 +27,6 @@ class JaringanRepositoryDataSiswa(
     override suspend fun editDataSiswa(id: Int, dataSiswa: DataSiswa): Response<Void> =
         serviceApiSiswa.editSatuSiswa(id, dataSiswa)
         
-    override suspend fun deleteDataSiswa(id: Int): Response<Void> =
+    override suspend fun hapusSatuSiswa(id: Int): Response<Void> =
         serviceApiSiswa.hapusSatuSiswa(id)
 }
