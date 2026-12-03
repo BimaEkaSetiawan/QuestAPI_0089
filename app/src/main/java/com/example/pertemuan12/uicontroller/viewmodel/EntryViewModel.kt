@@ -1,6 +1,5 @@
 package com.example.pertemuan12.uicontroller.viewmodel
 
-import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -13,57 +12,47 @@ class EntryViewModel(private val repositoryDataSiswa: RepositoryDataSiswa) : Vie
     var uiStateSiswa by mutableStateOf(UIStateSiswa())
         private set
 
-    private fun validasiInput(uiState: DetailSiswa = uiStateSiswa.detailsSiswa): Boolean {
-        val valid = with(uiState) {
+    /* Fungsi untuk memvalidasi input */
+    private fun validasiInput(uiState: DetailSiswa = uiStateSiswa.detailSiswa): Boolean {
+        return with(uiState) {
             nama.isNotBlank() && alamat.isNotBlank() && telpon.isNotBlank()
         }
-        return valid
     }
 
-    fun updateUiState(detailsSiswa: DetailSiswa) {
+    fun updateUiState(detailSiswa: DetailSiswa) {
         uiStateSiswa =
-            UIStateSiswa(detailsSiswa = detailsSiswa, isEntryValid = validasiInput(detailsSiswa), errorMessage = null)
+            UIStateSiswa(detailSiswa = detailSiswa, isEntryValid = validasiInput(detailSiswa))
     }
 
-    suspend fun addSiswa(): Boolean {
-        val isValid = validasiInput()
-        if (isValid) {
+    /* Fungsi untuk menyimpan data yang di entry */
+    suspend fun addSiswa() {
+        if (validasiInput()) {
             try {
-                val dataSiswa = uiStateSiswa.detailsSiswa.toDataSiswa()
-                Log.d("EntryViewModel", "Mengirim data: $dataSiswa")
-                val sip: Response<Void> = repositoryDataSiswa.postDataSiswa(dataSiswa)
-                Log.d("EntryViewModel", "Response Code: ${sip.code()}, isSuccessful: ${sip.isSuccessful}")
+                val sip: Response<Void> = repositoryDataSiswa.postDataSiswa(
+                    uiStateSiswa.detailSiswa.toDataSiswa()
+                )
                 if (sip.isSuccessful) {
-                    return true
+                    println("Sukses Tambah Data : ${sip.message()}")
                 } else {
-                    val errorMsg = sip.errorBody()?.string() ?: "Gagal (Kode: ${sip.code()})"
-                    Log.e("EntryViewModel", "Error Body: $errorMsg")
-                    uiStateSiswa = uiStateSiswa.copy(errorMessage = errorMsg)
-                    return false
+                    println("Gagal tambah data : ${sip.errorBody()}")
                 }
             } catch (e: Exception) {
-                Log.e("EntryViewModel", "Exception", e)
-                uiStateSiswa = uiStateSiswa.copy(errorMessage = e.localizedMessage ?: "Terjadi kesalahan jaringan")
-                return false
+                e.printStackTrace()
             }
-        } else {
-            uiStateSiswa = uiStateSiswa.copy(errorMessage = "Mohon lengkapi semua field!")
         }
-        return false
     }
 }
 
 data class UIStateSiswa(
-    val detailsSiswa: DetailSiswa = DetailSiswa(),
-    val isEntryValid: Boolean = false,
-    val errorMessage: String? = null
+    val detailSiswa: DetailSiswa = DetailSiswa(),
+    val isEntryValid: Boolean = false
 )
 
 data class DetailSiswa(
     val id: Int = 0,
     val nama: String = "",
     val alamat: String = "",
-    val telpon: String = ""
+    val telpon: String = "",
 )
 
 fun DetailSiswa.toDataSiswa(): DataSiswa = DataSiswa(
@@ -74,7 +63,7 @@ fun DetailSiswa.toDataSiswa(): DataSiswa = DataSiswa(
 )
 
 fun DataSiswa.toUiStateSiswa(isEntryValid: Boolean = false): UIStateSiswa = UIStateSiswa(
-    detailsSiswa = this.toDetailSiswa(),
+    detailSiswa = this.toDetailSiswa(),
     isEntryValid = isEntryValid
 )
 
