@@ -1,6 +1,5 @@
 package com.example.pertemuan12.uicontroller.view
 
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,7 +34,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EntrySiswasScreen(
+fun EntrySiswaScreen(
     navigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EntryViewModel = viewModel(factory = PenyediaViewModel.Factory)
@@ -57,13 +56,9 @@ fun EntrySiswasScreen(
             uiStateSiswa = viewModel.uiStateSiswa,
             onSiswaValueChange = viewModel::updateUiState,
             onSaveClick = {
-                Log.d("HalamanEntry", "Tombol Simpan diklik oleh user")
                 coroutineScope.launch {
-                    val success = viewModel.addSiswa()
-                    Log.d("HalamanEntry", "Hasil addSiswa(): $success")
-                    if (success) {
-                        navigateBack()
-                    }
+                    viewModel.addSiswa()
+                    navigateBack()
                 }
             },
             modifier = Modifier
@@ -86,7 +81,7 @@ fun EntrySiswaBody(
         modifier = modifier.padding(dimensionResource(id = R.dimen.padding_medium))
     ) {
         FormTambahSiswa(
-            detailsSiswa = uiStateSiswa.detailsSiswa,
+            detailSiswa = uiStateSiswa.detailSiswa,
             onValueChange = onSiswaValueChange,
             modifier = Modifier.fillMaxWidth()
         )
@@ -103,7 +98,7 @@ fun EntrySiswaBody(
 
 @Composable
 fun FormTambahSiswa(
-    detailsSiswa: DetailSiswa,
+    detailSiswa: DetailSiswa,
     modifier: Modifier = Modifier,
     onValueChange: (DetailSiswa) -> Unit = {},
     enabled: Boolean = true
@@ -113,30 +108,31 @@ fun FormTambahSiswa(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_medium))
     ) {
         OutlinedTextField(
-            value = detailsSiswa.nama,
-            onValueChange = { onValueChange(detailsSiswa.copy(nama = it)) },
+            value = detailSiswa.nama,
+            onValueChange = { onValueChange(detailSiswa.copy(nama = it)) },
             label = { Text(stringResource(R.string.nama)) },
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled,
             singleLine = true
         )
         OutlinedTextField(
-            value = detailsSiswa.alamat,
-            onValueChange = { onValueChange(detailsSiswa.copy(alamat = it)) },
+            value = detailSiswa.alamat,
+            onValueChange = { onValueChange(detailSiswa.copy(alamat = it)) },
             label = { Text(stringResource(R.string.alamat)) },
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled,
             singleLine = true
         )
         OutlinedTextField(
-            value = detailsSiswa.telpon,
-            onValueChange = { onValueChange(detailsSiswa.copy(telpon = it)) },
+            value = detailSiswa.telpon,
+            onValueChange = { onValueChange(detailSiswa.copy(telpon = it)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            label = { Text(stringResource(R.string.telpon)) },
+            label = { Text(text = stringResource(R.string.telpon)) },
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled,
             singleLine = true
         )
+
         if (enabled) {
             Text(
                 text = stringResource(R.string.required_field),
@@ -144,8 +140,8 @@ fun FormTambahSiswa(
             )
         }
         HorizontalDivider(
-            modifier = Modifier.padding(bottom = dimensionResource(id = R.dimen.padding_medium)),
-            thickness = dimensionResource(id = R.dimen.padding_small),
+            modifier = Modifier.padding(bottom = dimensionResource(R.dimen.padding_medium)),
+            thickness = dimensionResource(R.dimen.padding_small),
             color = DividerDefaults.color
         )
     }
